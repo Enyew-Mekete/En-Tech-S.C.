@@ -1,9 +1,17 @@
 import { useState, useEffect } from "react";
+<<<<<<< HEAD
 import { ArrowRight, ChevronLeft, ChevronRight, Award, Shield, Cpu, Users, MailOpen, Briefcase, Building, Sparkles, Newspaper, ExternalLink, Building2, Calendar } from "lucide-react";
 import { IMAGE_CONFIG } from "../imageConfig";
 import { ServiceDetail, PROJECT_CATEGORIES, GRAPHICS_PROJECT_SUBCATEGORIES } from "../types";
 import { motion, AnimatePresence } from "motion/react";
 import { useSiteData, resolveAssetUrl } from "../context/SiteDataContext";
+=======
+import { ArrowRight, ChevronLeft, ChevronRight, Award, Shield, Cpu, Users, MailOpen, Briefcase, Building, Sparkles } from "lucide-react";
+import { HERO_SLIDES, BENEFITS, SERVICES_DATA, TEAM_MEMBERS, STATS, PARTNERS } from "../data";
+import { IMAGE_CONFIG } from "../imageConfig";
+import { ServiceDetail } from "../types";
+import { motion, AnimatePresence } from "motion/react";
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
 
 interface HomeViewProps {
   setView: (view: string, subTab?: string) => void;
@@ -12,6 +20,10 @@ interface HomeViewProps {
   setCurrentSlideIndex: (idx: number | ((prev: number) => number)) => void;
 }
 
+<<<<<<< HEAD
+=======
+// Helper to draw beautiful high-quality vector partner logos
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
 function getPartnerLogo(slug: string) {
   switch (slug) {
     case "microsoft":
@@ -83,10 +95,14 @@ function getPartnerLogo(slug: string) {
 }
 
 export default function HomeView({ setView, onOpenOrderModal, currentSlideIndex, setCurrentSlideIndex }: HomeViewProps) {
+<<<<<<< HEAD
   const { heroSlides, whyChoose, coreServices, management, stats, partners, news, deliveredProjects, theme } = useSiteData();
   const [selectedProjCategory, setSelectedProjCategory] = useState<string>("All");
   const [selectedProjSubCategory, setSelectedProjSubCategory] = useState<string>("All");
 
+=======
+  // Stats counter state
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
   const [animatedStats, setAnimatedStats] = useState({
     customers: 0,
     subscribers: 0,
@@ -94,6 +110,10 @@ export default function HomeView({ setView, onOpenOrderModal, currentSlideIndex,
     branches: 0,
   });
 
+<<<<<<< HEAD
+=======
+  // Calculate dynamic subscribers (starts from 432 on 2026-06-01, increasing by 3 per day)
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
   const getDynamicSubscribers = () => {
     const startDate = new Date("2026-06-01T00:00:00Z");
     const today = new Date();
@@ -102,6 +122,7 @@ export default function HomeView({ setView, onOpenOrderModal, currentSlideIndex,
   };
 
   const targetSubscribers = getDynamicSubscribers();
+<<<<<<< HEAD
   const targetProjects = Math.max(120, deliveredProjects.length);
 
   useEffect(() => {
@@ -113,6 +134,21 @@ export default function HomeView({ setView, onOpenOrderModal, currentSlideIndex,
 
   useEffect(() => {
     const duration = 2000;
+=======
+  const targetProjects = 120; // 120 Successful / Delivered Projects
+
+  // Automated slider rotation
+  useEffect(() => {
+    const sliderInterval = setInterval(() => {
+      setCurrentSlideIndex((prevIdx) => (prevIdx + 1) % HERO_SLIDES.length);
+    }, 6000);
+    return () => clearInterval(sliderInterval);
+  }, [setCurrentSlideIndex]);
+
+  // Handle counter animations when the component mounts
+  useEffect(() => {
+    const duration = 2000; // 2 seconds
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
     const steps = 40;
     const stepTime = duration / steps;
     let stepCount = 0;
@@ -128,6 +164,10 @@ export default function HomeView({ setView, onOpenOrderModal, currentSlideIndex,
 
       if (stepCount >= steps) {
         clearInterval(timer);
+<<<<<<< HEAD
+=======
+        // Ensure accurate final values
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
         setAnimatedStats({
           customers: 450,
           subscribers: targetSubscribers,
@@ -140,6 +180,7 @@ export default function HomeView({ setView, onOpenOrderModal, currentSlideIndex,
     return () => clearInterval(timer);
   }, [targetSubscribers, targetProjects]);
 
+<<<<<<< HEAD
   const safeSlideIndex = currentSlideIndex % Math.max(heroSlides.length, 1);
   const slide = heroSlides[safeSlideIndex] || heroSlides[0];
 
@@ -149,10 +190,21 @@ export default function HomeView({ setView, onOpenOrderModal, currentSlideIndex,
 
   const handleNextSlide = () => {
     setCurrentSlideIndex((prev) => (prev + 1) % heroSlides.length);
+=======
+  const slide = HERO_SLIDES[currentSlideIndex];
+
+  const handlePrevSlide = () => {
+    setCurrentSlideIndex((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
+  };
+
+  const handleNextSlide = () => {
+    setCurrentSlideIndex((prev) => (prev + 1) % HERO_SLIDES.length);
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
   };
 
   return (
     <div id="home-view-stage" className="space-y-0 text-[#0C4D69] bg-white transition-colors duration-300">
+<<<<<<< HEAD
 
       {/* 1. Hero Dynamic Slider */}
       <section id="hero-slider-section" className="relative h-[650px] w-full overflow-hidden flex items-center justify-between text-[#0C4D69] bg-white border-b border-[#0C4D69]/10">
@@ -160,12 +212,24 @@ export default function HomeView({ setView, onOpenOrderModal, currentSlideIndex,
           <AnimatePresence mode="wait">
             <motion.div
               key={safeSlideIndex}
+=======
+      
+      {/* 1. Hero Dynamic Slider with subtle light background */}
+      <section id="hero-slider-section" className="relative h-[650px] w-full overflow-hidden flex items-center justify-between text-[#0C4D69] bg-white border-b border-[#0C4D69]/10">
+        
+        {/* Dynamic sliding background images at subtle opacity */}
+        <div className="absolute inset-0 z-0">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={currentSlideIndex}
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
               initial={{ opacity: 0, scale: 1.05 }}
               animate={{ opacity: 0.30, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
               transition={{ duration: 0.8 }}
               className="absolute inset-0 bg-cover bg-center"
               style={{
+<<<<<<< HEAD
                 backgroundImage: `url(${resolveAssetUrl(
                   slide?.imageUrl ||
                     (safeSlideIndex === 0
@@ -176,12 +240,20 @@ export default function HomeView({ setView, onOpenOrderModal, currentSlideIndex,
                       ? IMAGE_CONFIG.heroSlide3
                       : IMAGE_CONFIG.heroSlide4)
                 )})`,
+=======
+                backgroundImage: `url(${
+                  currentSlideIndex === 0 ? IMAGE_CONFIG.heroSlide1 :
+                  currentSlideIndex === 1 ? IMAGE_CONFIG.heroSlide2 :
+                  currentSlideIndex === 2 ? IMAGE_CONFIG.heroSlide3 : IMAGE_CONFIG.heroSlide4
+                })`
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
               }}
             />
           </AnimatePresence>
           <div className="absolute inset-0 bg-gradient-to-t from-white via-[#0C4D69]/5 to-transparent" />
         </div>
 
+<<<<<<< HEAD
         <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
           <div className="max-w-2xl bg-white/90 backdrop-blur-md p-8 sm:p-10 border-2 border-[#0C4D69] rounded-2xl shadow-[0_4px_30px_rgba(12,77,105,0.08)] space-y-6">
             {slide && (
@@ -244,17 +316,88 @@ export default function HomeView({ setView, onOpenOrderModal, currentSlideIndex,
         <div className="absolute bottom-8 left-0 right-0 z-20 flex justify-between items-center px-4 max-w-7xl mx-auto">
           <div className="flex space-x-2">
             {heroSlides.map((_, i) => (
+=======
+        {/* Content Overlay container with a beautiful #0C4D69-framed card */}
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+          <div className="max-w-2xl bg-white/90 backdrop-blur-md p-8 sm:p-10 border-2 border-[#0C4D69] rounded-2xl shadow-[0_4px_30px_rgba(12,77,105,0.08)] space-y-6">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentSlideIndex}
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.6 }}
+                className="space-y-6"
+              >
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#0C4D69]/10 border border-[#0C4D69]/30 rounded-full text-xs font-black text-[#0C4D69] uppercase tracking-widest font-mono">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  {slide.badge}
+                </div>
+
+                <h1 className="text-3xl sm:text-4xl font-black font-sans tracking-tight leading-[1.12] text-[#0C4D69]">
+                  {slide.title}
+                </h1>
+
+                <p className="text-sm sm:text-base text-[#0C4D69]/80 max-w-xl font-sans font-medium leading-relaxed">
+                  {slide.subtitle}
+                </p>
+
+                <div className="flex flex-wrap gap-4 pt-2">
+                  <button
+                    onClick={() => {
+                      if (slide.id === 1) {
+                        setView("service-web");
+                      } else if (slide.id === 2) {
+                        setView("service-website");
+                      } else if (slide.id === 3) {
+                        setView("service-graphics");
+                      } else {
+                        setView("service-erp");
+                      }
+                    }}
+                    className="px-6 py-3.5 bg-[#0C4D69] hover:bg-[#083447] text-white font-extrabold rounded-xl flex items-center gap-2 transition-all shadow-[0_4px_15px_rgba(12,77,105,0.15)] transform hover:scale-[1.02] active:scale-95 cursor-pointer text-sm"
+                  >
+                    {slide.actionText}
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+
+                  <button
+                    onClick={() => setView("contact")}
+                    className="px-6 py-3.5 bg-white hover:bg-[#0C4D69]/5 border-2 border-[#0C4D69] text-[#0C4D69] font-black rounded-xl transition-all cursor-pointer text-sm"
+                  >
+                    {slide.secondaryActionText}
+                  </button>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+
+        {/* Carousel controls with customized styled buttons */}
+        <div className="absolute bottom-8 left-0 right-0 z-20 flex justify-between items-center px-4 max-w-7xl mx-auto">
+          {/* Indicators */}
+          <div className="flex space-x-2">
+            {HERO_SLIDES.map((_, i) => (
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
               <button
                 key={i}
                 onClick={() => setCurrentSlideIndex(i)}
                 className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
+<<<<<<< HEAD
                   safeSlideIndex === i ? "w-8 bg-[#0C4D69] shadow-[0_0_10px_rgba(12,77,105,0.2)]" : "w-2.5 bg-[#0C4D69]/30 hover:bg-[#0C4D69]/50"
+=======
+                  currentSlideIndex === i ? "w-8 bg-[#0C4D69] shadow-[0_0_10px_rgba(12,77,105,0.2)]" : "w-2.5 bg-[#0C4D69]/30 hover:bg-[#0C4D69]/50"
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
                 }`}
                 aria-label={`Go to slide ${i + 1}`}
               />
             ))}
           </div>
 
+<<<<<<< HEAD
+=======
+          {/* Left/Right controls */}
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
           <div className="flex space-x-2">
             <button
               onClick={handlePrevSlide}
@@ -272,6 +415,7 @@ export default function HomeView({ setView, onOpenOrderModal, currentSlideIndex,
             </button>
           </div>
         </div>
+<<<<<<< HEAD
       </section>
 
       {/* 2. D. WHY CHOOSE EN-TECH S.C */}
@@ -283,12 +427,29 @@ export default function HomeView({ setView, onOpenOrderModal, currentSlideIndex,
             </span>
             <h2 className="text-3xl sm:text-4xl font-black font-sans tracking-tight text-[#0C4D69]">
               Why Choose {theme.companyName || "En-Tech S.C"}
+=======
+
+      </section>
+
+      {/* 2. WHY CHOOSE EN-TECH S.C Portion with White Background and #0C4D69 boxes */}
+      <section id="why-choose-us-section" className="py-24 bg-white border-b border-[#0C4D69]/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-12">
+          
+          <div className="space-y-3 max-w-2xl mx-auto">
+            <span className="text-xs font-mono uppercase tracking-widest text-[#0C4D69] font-extrabold block">partnering for excellence</span>
+            <h2 className="text-3xl sm:text-4xl font-black font-sans tracking-tight text-[#0C4D69]">
+              Why Choose En-Tech S.C
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
             </h2>
             <div className="w-12 h-1 bg-[#0C4D69] mx-auto rounded-full" />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+<<<<<<< HEAD
             {whyChoose.map((benefit) => (
+=======
+            {BENEFITS.map((benefit) => (
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
               <div
                 key={benefit.id}
                 className="p-8 bg-white border-2 border-[#0C4D69] rounded-2xl shadow-[0_4px_30px_rgba(12,77,105,0.03)] text-center flex flex-col items-center space-y-4 hover:-translate-y-1 transition-transform duration-300"
@@ -302,18 +463,33 @@ export default function HomeView({ setView, onOpenOrderModal, currentSlideIndex,
               </div>
             ))}
           </div>
+<<<<<<< HEAD
         </div>
       </section>
 
       {/* 3. A. OUR CORE SERVICES */}
       <section id="expertise-services-section" className="py-24 bg-white border-b border-[#0C4D69]/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+=======
+
+        </div>
+      </section>
+
+      {/* 3. EXPERTISE - Core Services Portion with beautiful #0C4D69 cards */}
+      <section id="expertise-services-section" className="py-24 bg-white border-b border-[#0C4D69]/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
             <div className="space-y-3">
               <span className="text-xs font-mono uppercase tracking-widest text-[#0C4D69] font-extrabold block">our expertise</span>
               <h2 className="text-3xl sm:text-4xl font-black font-sans tracking-tight text-[#0C4D69]">Our Core Services</h2>
             </div>
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
             <button
               onClick={() => setView("service-web")}
               className="inline-flex items-center gap-1.5 text-xs font-black text-[#0C4D69] hover:underline cursor-pointer bg-transparent"
@@ -324,6 +500,7 @@ export default function HomeView({ setView, onOpenOrderModal, currentSlideIndex,
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+<<<<<<< HEAD
             {coreServices.map((card) => (
               <div
                 key={card.id}
@@ -551,6 +728,158 @@ export default function HomeView({ setView, onOpenOrderModal, currentSlideIndex,
       {/* 4. C. MEET OUR MANAGEMENT */}
       <section id="leadership-division-section" className="py-24 bg-[#0C4D69]/5 border-b border-[#0C4D69]/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-12">
+=======
+            
+            {/* Service card 1 */}
+            <div className="bg-white border-2 border-[#0C4D69]/25 rounded-2xl overflow-hidden shadow-[0_4px_30px_rgba(12,77,105,0.03)] flex flex-col justify-between hover:shadow-lg hover:border-[#0C4D69] transition-all duration-300 group">
+              <div>
+                <img
+                  src={`${import.meta.env.BASE_URL}assets/image/services_web.jpg`}
+                  alt="Web Design & Development"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-40 object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+                <div className="p-5 space-y-2">
+                  <div className="inline-flex items-center gap-1 text-[9px] bg-[#0C4D69]/10 text-[#0C4D69] border border-[#0C4D69]/20 px-2 py-0.5 rounded-full font-mono font-bold">
+                    ARCHITECTURE
+                  </div>
+                  <h3 className="text-base font-bold font-sans text-[#0C4D69] line-clamp-1">Web Design & Dev</h3>
+                  <p className="text-[11px] text-[#0C4D69]/80 leading-relaxed line-clamp-3">
+                    Custom modular programming, lightning-fast React SPAs, interactive user portals, and optimized databases.
+                  </p>
+                </div>
+              </div>
+              <div className="p-5 pt-0 space-y-2">
+                <button
+                  onClick={() => setView("service-web")}
+                  className="w-full py-2 border-2 border-[#0C4D69] text-[#0C4D69] hover:bg-[#0C4D69]/5 font-semibold rounded-lg text-center text-xs tracking-wider uppercase transition-all block cursor-pointer bg-transparent"
+                >
+                  View Details
+                </button>
+                <button
+                  onClick={() => onOpenOrderModal({ id: "web-dev", title: "Web Design & Development" })}
+                  className="w-full py-2 bg-[#0C4D69] hover:bg-[#083447] text-white font-bold rounded-lg text-center text-xs tracking-wider uppercase transition-all block cursor-pointer"
+                >
+                  Apply to Order
+                </button>
+              </div>
+            </div>
+
+            {/* Service card 2 */}
+            <div className="bg-white border-2 border-[#0C4D69]/25 rounded-2xl overflow-hidden shadow-[0_4px_30px_rgba(12,77,105,0.03)] flex flex-col justify-between hover:shadow-lg hover:border-[#0C4D69] transition-all duration-300 group">
+              <div>
+                <img
+                  src={`${import.meta.env.BASE_URL}assets/image/services_website.jpg`}
+                  alt="Website Design & Development"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-40 object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+                <div className="p-5 space-y-2">
+                  <div className="inline-flex items-center gap-1 text-[9px] bg-[#0C4D69]/10 text-[#0C4D69] border border-[#0C4D69]/20 px-2 py-0.5 rounded-full font-mono font-bold">
+                    BRANDING
+                  </div>
+                  <h3 className="text-base font-bold font-sans text-[#0C4D69] line-clamp-1">Website Design & Dev</h3>
+                  <p className="text-[11px] text-[#0C4D69]/80 leading-relaxed line-clamp-3">
+                    Stunning corporate showcases, multi-platform landing pages, validated lead-capture forms, and Google maps.
+                  </p>
+                </div>
+              </div>
+              <div className="p-5 pt-0 space-y-2">
+                <button
+                  onClick={() => setView("service-website")}
+                  className="w-full py-2 border-2 border-[#0C4D69] text-[#0C4D69] hover:bg-[#0C4D69]/5 font-semibold rounded-lg text-center text-xs tracking-wider uppercase transition-all block cursor-pointer bg-transparent"
+                >
+                  View Details
+                </button>
+                <button
+                  onClick={() => onOpenOrderModal({ id: "website-dev", title: "Website Design & Development" })}
+                  className="w-full py-2 bg-[#0C4D69] hover:bg-[#083447] text-white font-bold rounded-lg text-center text-xs tracking-wider uppercase transition-all block cursor-pointer"
+                >
+                  Apply to Order
+                </button>
+              </div>
+            </div>
+
+            {/* Service card 3 */}
+            <div className="bg-white border-2 border-[#0C4D69]/25 rounded-2xl overflow-hidden shadow-[0_4px_30px_rgba(12,77,105,0.03)] flex flex-col justify-between hover:shadow-lg hover:border-[#0C4D69] transition-all duration-300 group">
+              <div>
+                <img
+                  src={`${import.meta.env.BASE_URL}assets/image/services_graphics.jpg`}
+                  alt="Graphics Design"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-40 object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+                <div className="p-5 space-y-2">
+                  <div className="inline-flex items-center gap-1 text-[9px] bg-[#0C4D69]/10 text-[#0C4D69] border border-[#0C4D69]/20 px-2 py-0.5 rounded-full font-mono font-bold">
+                    CREATIVE
+                  </div>
+                  <h3 className="text-base font-bold font-sans text-[#0C4D69] line-clamp-1">Graphics Design</h3>
+                  <p className="text-[11px] text-[#0C4D69]/80 leading-relaxed line-clamp-3">
+                    Corporate logo vector designs, digital banner configurations, high-impact YouTube thumbnails, and brand handbooks.
+                  </p>
+                </div>
+              </div>
+              <div className="p-5 pt-0 space-y-2">
+                <button
+                  onClick={() => setView("service-graphics")}
+                  className="w-full py-2 border-2 border-[#0C4D69] text-[#0C4D69] hover:bg-[#0C4D69]/5 font-semibold rounded-lg text-center text-xs tracking-wider uppercase transition-all block cursor-pointer bg-transparent"
+                >
+                  View Details
+                </button>
+                <button
+                  onClick={() => onOpenOrderModal({ id: "graphics", title: "Graphics Design Services" })}
+                  className="w-full py-2 bg-[#0C4D69] hover:bg-[#083447] text-white font-bold rounded-lg text-center text-xs tracking-wider uppercase transition-all block cursor-pointer"
+                >
+                  Apply to Order
+                </button>
+              </div>
+            </div>
+
+            {/* Service card 4 */}
+            <div className="bg-white border-2 border-[#0C4D69]/25 rounded-2xl overflow-hidden shadow-[0_4px_30px_rgba(12,77,105,0.03)] flex flex-col justify-between hover:shadow-lg hover:border-[#0C4D69] transition-all duration-300 group">
+              <div>
+                <img
+                  src={`${import.meta.env.BASE_URL}assets/image/services_erp.jpg`}
+                  alt="ERP System Consulting"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-40 object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+                <div className="p-5 space-y-2">
+                  <div className="inline-flex items-center gap-1 text-[9px] bg-[#0C4D69]/10 text-[#0C4D69] border border-[#0C4D69]/20 px-2 py-0.5 rounded-full font-mono font-bold">
+                    ENTERPRISE
+                  </div>
+                  <h3 className="text-base font-bold font-sans text-[#0C4D69] line-clamp-1">ERP System Consulting</h3>
+                  <p className="text-[11px] text-[#0C4D69]/80 leading-relaxed line-clamp-3">
+                    Strategy meetings, data migration, module configurations, systems integrations, and staff workshops.
+                  </p>
+                </div>
+              </div>
+              <div className="p-5 pt-0 space-y-2">
+                <button
+                  onClick={() => setView("service-erp")}
+                  className="w-full py-2 border-2 border-[#0C4D69] text-[#0C4D69] hover:bg-[#0C4D69]/5 font-semibold rounded-lg text-center text-xs tracking-wider uppercase transition-all block cursor-pointer bg-transparent"
+                >
+                  View Details
+                </button>
+                <button
+                  onClick={() => onOpenOrderModal({ id: "erp-system", title: "ERP System Consulting" })}
+                  className="w-full py-2 bg-[#0C4D69] hover:bg-[#083447] text-white font-bold rounded-lg text-center text-xs tracking-wider uppercase transition-all block cursor-pointer"
+                >
+                  Apply to Order
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+      {/* 4. LEADERSHIP - Management Division with #0C4D69/5 soft shading background and white bordered boxes */}
+      <section id="leadership-division-section" className="py-24 bg-[#0C4D69]/5 border-b border-[#0C4D69]/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-12">
+          
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
           <div className="space-y-3 max-w-2xl mx-auto">
             <span className="text-xs font-mono uppercase tracking-widest text-[#0C4D69] font-extrabold block">executive crew</span>
             <h2 className="text-3xl sm:text-4xl font-black font-sans tracking-tight text-[#0C4D69]">Meet Our Management</h2>
@@ -558,6 +887,7 @@ export default function HomeView({ setView, onOpenOrderModal, currentSlideIndex,
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+<<<<<<< HEAD
             {management.map((member) => {
               let imgUrl = member.imageUrl ? resolveAssetUrl(member.imageUrl) : IMAGE_CONFIG.leadership.sosina;
               if (!member.imageUrl) {
@@ -565,6 +895,14 @@ export default function HomeView({ setView, onOpenOrderModal, currentSlideIndex,
                 if (String(member.id) === "3") imgUrl = IMAGE_CONFIG.leadership.meseret;
                 if (String(member.id) === "4") imgUrl = IMAGE_CONFIG.leadership.seifu;
               }
+=======
+            {TEAM_MEMBERS.map((member) => {
+              // Select appropriate member photo url from central list
+              let imgUrl = IMAGE_CONFIG.leadership.sosina;
+              if (member.id === 2) imgUrl = IMAGE_CONFIG.leadership.abel;
+              if (member.id === 3) imgUrl = IMAGE_CONFIG.leadership.meseret;
+              if (member.id === 4) imgUrl = IMAGE_CONFIG.leadership.seifu;
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
 
               return (
                 <div
@@ -576,11 +914,15 @@ export default function HomeView({ setView, onOpenOrderModal, currentSlideIndex,
                       <img
                         src={imgUrl}
                         alt={member.name}
+<<<<<<< HEAD
                         loading="lazy"
                         referrerPolicy="no-referrer"
                         onError={(e) => {
                           e.currentTarget.src = IMAGE_CONFIG.leadership.sosina;
                         }}
+=======
+                        referrerPolicy="no-referrer"
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                     </div>
@@ -601,12 +943,23 @@ export default function HomeView({ setView, onOpenOrderModal, currentSlideIndex,
               );
             })}
           </div>
+<<<<<<< HEAD
         </div>
       </section>
 
       {/* 5. EN-TECH S.C IN NUMBERS */}
       <section id="statistics-figures-section" className="py-20 bg-white border-b border-[#0C4D69]/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-12">
+=======
+
+        </div>
+      </section>
+
+      {/* 5. EN-TECH S.C IN NUMBERS with premium white background & #0C4D69 bordered boxes */}
+      <section id="statistics-figures-section" className="py-20 bg-white border-b border-[#0C4D69]/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-12">
+          
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
           <div className="space-y-3">
             <span className="text-xs font-mono uppercase tracking-widest text-[#0C4D69] font-extrabold block">metrics</span>
             <h2 className="text-3xl sm:text-4xl font-black tracking-tight font-sans text-[#0C4D69]">En-Tech S.C in Numbers</h2>
@@ -614,7 +967,12 @@ export default function HomeView({ setView, onOpenOrderModal, currentSlideIndex,
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+<<<<<<< HEAD
             {stats.map((stat) => {
+=======
+            {STATS.map((stat) => {
+              // Select target count
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
               let valueToRender = animatedStats.customers;
               if (stat.id === "subscribers") valueToRender = animatedStats.subscribers;
               if (stat.id === "employees") valueToRender = animatedStats.employees;
@@ -630,7 +988,11 @@ export default function HomeView({ setView, onOpenOrderModal, currentSlideIndex,
                      stat.iconName === "MailOpen" ? <MailOpen className="w-8 h-8" /> :
                      stat.iconName === "Briefcase" ? <Briefcase className="w-8 h-8" /> : <Building className="w-8 h-8" />}
                   </div>
+<<<<<<< HEAD
 
+=======
+                  
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
                   <span className="block text-4xl font-black font-sans tracking-tight text-[#0C4D69] mt-1">
                     {valueToRender}
                     <span className="text-[#0C4D69]/75 font-mono text-2xl font-extrabold">{stat.suffix}</span>
@@ -643,6 +1005,7 @@ export default function HomeView({ setView, onOpenOrderModal, currentSlideIndex,
               );
             })}
           </div>
+<<<<<<< HEAD
         </div>
       </section>
 
@@ -705,15 +1068,31 @@ export default function HomeView({ setView, onOpenOrderModal, currentSlideIndex,
       {/* 6. B. OUR TECHNOLOGY PARTNERS */}
       <section id="corporate-partners-section" className="py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
+=======
+
+        </div>
+      </section>
+
+      {/* 6. PARTNERS LOGO SHELF with border-2 outline containers and #0C4D69 fill */}
+      <section id="corporate-partners-section" className="py-16 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
+          
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
           <div className="space-y-2">
             <span className="text-[10px] font-mono uppercase tracking-widest text-[#0C4D69] font-extrabold">global alliance</span>
             <h3 className="text-lg font-bold text-[#0C4D69]">Our Technology Partners</h3>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-6 md:gap-8" id="partners-logos-container">
+<<<<<<< HEAD
             {partners.map((partner) => (
               <div
                 key={partner.id || partner.slug}
+=======
+            {PARTNERS.map((partner) => (
+              <div
+                key={partner.slug}
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
                 className="px-6 py-5 bg-white border-2 border-[#0C4D69]/20 rounded-2xl flex flex-col items-center justify-center gap-3 transition-all hover:scale-105 duration-300 hover:border-[#0C4D69] w-36 shadow-sm"
               >
                 <div className="flex items-center justify-center h-10 w-10 text-[#0C4D69]">
@@ -725,8 +1104,15 @@ export default function HomeView({ setView, onOpenOrderModal, currentSlideIndex,
               </div>
             ))}
           </div>
+<<<<<<< HEAD
         </div>
       </section>
+=======
+
+        </div>
+      </section>
+
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
     </div>
   );
 }

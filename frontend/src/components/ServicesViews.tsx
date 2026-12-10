@@ -1,7 +1,12 @@
 import { useState, useEffect } from "react";
+<<<<<<< HEAD
 import { Sparkles, Search, ChevronRight, ExternalLink, Calendar, Building2, ArrowRight } from "lucide-react";
 import { useSiteData, resolveAssetUrl } from "../context/SiteDataContext";
 import { GRAPHICS_PROJECT_SUBCATEGORIES } from "../types";
+=======
+import { Check, ArrowRight, Sparkles, Layout, Palette, FileCode, Server, Search, ChevronRight, ExternalLink } from "lucide-react";
+import { DETAILED_SERVICES_MAP } from "../data";
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
 
 interface ServicesViewsProps {
   category: "web-dev" | "website-dev" | "graphics" | "erp-system";
@@ -10,6 +15,7 @@ interface ServicesViewsProps {
   onOpenOrderModal: (srv?: any) => void;
 }
 
+<<<<<<< HEAD
 export default function ServicesViews({ category, initialSubTab = "All", setView, onOpenOrderModal }: ServicesViewsProps) {
   const { detailedServices, services, deliveredProjects } = useSiteData();
   const [searchQuery, setSearchQuery] = useState("");
@@ -54,18 +60,41 @@ export default function ServicesViews({ category, initialSubTab = "All", setView
     }
     return false;
   });
+=======
+export default function ServicesViews({ category, initialSubTab = "Logo Design", setView, onOpenOrderModal }: ServicesViewsProps) {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeGraphicsSubTab, setActiveGraphicsSubTab] = useState(initialSubTab);
+
+  // Sync Graphics Subtab choice when navigating from outside
+  useEffect(() => {
+    if (initialSubTab) {
+      setActiveGraphicsSubTab(initialSubTab);
+    }
+  }, [initialSubTab, category]);
+
+  // Extract the main service detail layout based on active category
+  const detailedData = DETAILED_SERVICES_MAP[category];
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
 
   if (!detailedData) {
     return (
       <div className="py-24 text-center">
         <p className="text-slate-500">Service data not found.</p>
+<<<<<<< HEAD
         <button onClick={() => setView("home")} className="mt-4 px-4 py-2 bg-[#0C4D69] text-white rounded-lg cursor-pointer">
+=======
+        <button onClick={() => setView("home")} className="mt-4 px-4 py-2 bg-[#0C4D69] text-white rounded-lg">
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
           Back to Home
         </button>
       </div>
     );
   }
 
+<<<<<<< HEAD
+=======
+  // Define database of other services for the search engine
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
   const searchIndex = [
     {
       id: "web-dev",
@@ -73,7 +102,11 @@ export default function ServicesViews({ category, initialSubTab = "All", setView
       title: "Web Design & Development",
       shortDesc: "Complete architectural structuring, UI designing, and full-stack implementation of robust modern web properties using React & Tailwind.",
       image: `${import.meta.env.BASE_URL}assets/image/services_web.jpg`,
+<<<<<<< HEAD
       keywords: "coding terminal backend api logic server vite custom ui",
+=======
+      keywords: "coding terminal backend api logic server vite custom ui"
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
     },
     {
       id: "website-dev",
@@ -81,7 +114,11 @@ export default function ServicesViews({ category, initialSubTab = "All", setView
       title: "Website Design & Development",
       shortDesc: "Corporate showcase networks, responsive marketing portals, lead funnels, and fluid grid systems optimized for desktops & mobiles.",
       image: `${import.meta.env.BASE_URL}assets/image/services_website.jpg`,
+<<<<<<< HEAD
       keywords: "showcase responsive layout lead capture contact geolocation map",
+=======
+      keywords: "showcase responsive layout lead capture contact geolocation map"
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
     },
     {
       id: "graphics",
@@ -89,7 +126,11 @@ export default function ServicesViews({ category, initialSubTab = "All", setView
       title: "Graphics Design (All Assets)",
       shortDesc: "Premium vector corporate logo creation, high-click promotional banners, and click-optimized Youtube thumbnails.",
       image: `${import.meta.env.BASE_URL}assets/image/services_graphics.jpg`,
+<<<<<<< HEAD
       keywords: "logo vectors digital banners youtube thumbnail brand guide ctr",
+=======
+      keywords: "logo vectors digital banners youtube thumbnail brand guide ctr"
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
     },
     {
       id: "erp-system",
@@ -97,6 +138,7 @@ export default function ServicesViews({ category, initialSubTab = "All", setView
       title: "ERP System Consulting",
       shortDesc: "Comprehensive implementation, custom configuration, technical database migrations, and active support for Odoo and custom systems.",
       image: `${import.meta.env.BASE_URL}assets/image/services_erp.jpg`,
+<<<<<<< HEAD
       keywords: "erp consulting odoo logistics database migration integration training",
     },
   ];
@@ -104,6 +146,19 @@ export default function ServicesViews({ category, initialSubTab = "All", setView
   const filteredServices = searchIndex.filter((item) => {
     if (item.id === category) return false;
     if (!searchQuery.trim()) return true;
+=======
+      keywords: "erp consulting odoo logistics database migration integration training"
+    }
+  ];
+
+  // Filter other services based on user search query
+  const filteredServices = searchIndex.filter(item => {
+    // Exclude current service from search list
+    if (item.id === category) return false;
+
+    if (!searchQuery.trim()) return true; // Show all other services by default
+
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
     const query = searchQuery.toLowerCase();
     return (
       item.title.toLowerCase().includes(query) ||
@@ -121,17 +176,35 @@ export default function ServicesViews({ category, initialSubTab = "All", setView
     <div id="service-dedicated-template" className="py-12 bg-white text-[#0C4D69] transition-colors duration-300">
       <div className="w-[99.9%] mx-auto px-1 sm:px-2 lg:px-3">
 
+<<<<<<< HEAD
         <div className="bg-white rounded-2xl border-2 border-[#0C4D69]/20 shadow-xl overflow-hidden p-6 sm:p-12 space-y-12 w-full">
+=======
+        {/* --- MAIN WHITE CARD --- */}
+        <div className="bg-white rounded-2xl border-2 border-[#0C4D69]/20 shadow-xl overflow-hidden p-6 sm:p-12 space-y-12 w-full">
+          
+          {/* 1. Centered Title Heading */}
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
           <div className="text-center space-y-2">
             <h1 className="text-3xl sm:text-4xl font-extrabold font-sans tracking-tight text-[#0C4D69]">
               {detailedData.title}
             </h1>
+<<<<<<< HEAD
             <div className="w-full h-[2px] bg-[#0C4D69]/80 mt-4" />
           </div>
 
           <div className="relative rounded-2xl overflow-hidden shadow-md border border-[#0C4D69]/10 h-64 sm:h-80">
             <img
               src={resolveAssetUrl(detailedData.bannerImage)}
+=======
+            {/* SOLID CYAN/TEAL DIVIDER LINE */}
+            <div className="w-full h-[2px] bg-[#0C4D69]/80 mt-4" />
+          </div>
+
+          {/* 2. Main Illustration Banner */}
+          <div className="relative rounded-2xl overflow-hidden shadow-md border border-[#0C4D69]/10 h-64 sm:h-80">
+            <img
+              src={detailedData.bannerImage}
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
               alt={detailedData.title}
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover"
@@ -139,10 +212,15 @@ export default function ServicesViews({ category, initialSubTab = "All", setView
             <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
           </div>
 
+<<<<<<< HEAD
+=======
+          {/* 3. Executive Introduction */}
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
           <p className="text-sm text-[#0C4D69]/90 leading-relaxed text-justify font-sans">
             {detailedData.introText}
           </p>
 
+<<<<<<< HEAD
           {/* Dynamic Catalog Offerings for this category */}
           {categoryItems.length > 0 && (
             <div className="space-y-4">
@@ -183,6 +261,9 @@ export default function ServicesViews({ category, initialSubTab = "All", setView
           )}
 
           {/* Approach Bullets */}
+=======
+          {/* 4. Our Approach Bullets Section */}
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
           <div className="space-y-6">
             <h2 className="text-lg sm:text-xl font-bold font-sans text-[#0C4D69]">
               {detailedData.approachTitle}
@@ -201,7 +282,11 @@ export default function ServicesViews({ category, initialSubTab = "All", setView
             </ul>
           </div>
 
+<<<<<<< HEAD
           {/* Action Blocks */}
+=======
+          {/* 5. Service In Action Alternating Grid Blocks */}
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
           <div className="space-y-8">
             <h2 className="text-lg sm:text-xl font-bold font-sans text-[#0C4D69] pb-2 border-b border-[#0C4D69]/20">
               {detailedData.actionTitle}
@@ -215,26 +300,56 @@ export default function ServicesViews({ category, initialSubTab = "All", setView
                     key={index}
                     className={`flex flex-col ${isEven ? "md:flex-row-reverse" : "md:flex-row"} gap-6 items-center`}
                   >
+<<<<<<< HEAD
+=======
+                    {/* Left Column: Image with beautiful caption card inside a frame */}
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
                     <div className="w-full md:w-[45%] shrink-0">
                       <div className="bg-[#0C4D69]/5 p-2.5 rounded-2xl border border-[#0C4D69]/20 shadow-sm">
                         <div className="relative rounded-xl overflow-hidden aspect-[16/11] border border-[#0C4D69]/20">
                           <img
+<<<<<<< HEAD
                             src={resolveAssetUrl(block.image)}
+=======
+                            src={block.image}
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
                             alt={block.captionTitle}
                             referrerPolicy="no-referrer"
                             className="w-full h-full object-cover"
                           />
+<<<<<<< HEAD
                           <div className="absolute inset-x-0 bottom-0 bg-[#0C4D69]/95 text-white p-2.5 text-[10px] space-y-0.5 border-t border-[#0C4D69]/20 leading-tight">
                             <span className="block font-bold tracking-wide text-cyan-300">{block.captionTitle}</span>
                             <span className="block text-[8px] text-slate-100/90 font-sans truncate">{block.captionDesc}</span>
+=======
+                          {/* Dark Caption Card at the bottom of the image frame */}
+                          <div className="absolute inset-x-0 bottom-0 bg-[#0C4D69]/95 text-white p-2.5 text-[10px] space-y-0.5 border-t border-[#0C4D69]/20 leading-tight">
+                            <span className="block font-bold tracking-wide text-cyan-300">
+                              {block.captionTitle}
+                            </span>
+                            <span className="block text-[8px] text-slate-100/90 font-sans truncate">
+                              {block.captionDesc}
+                            </span>
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
                           </div>
                         </div>
                       </div>
                     </div>
 
+<<<<<<< HEAD
                     <div className="flex-1 space-y-3 text-left">
                       <h3 className="text-base font-extrabold font-sans text-[#0C4D69] leading-snug">{block.title}</h3>
                       <p className="text-xs text-[#0C4D69]/85 leading-relaxed font-sans">{block.desc}</p>
+=======
+                    {/* Right Column: Detailed Scenario Description */}
+                    <div className="flex-1 space-y-3 text-left">
+                      <h3 className="text-base font-extrabold font-sans text-[#0C4D69] leading-snug">
+                        {block.title}
+                      </h3>
+                      <p className="text-xs text-[#0C4D69]/85 leading-relaxed font-sans">
+                        {block.desc}
+                      </p>
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
                     </div>
                   </div>
                 );
@@ -242,6 +357,7 @@ export default function ServicesViews({ category, initialSubTab = "All", setView
             </div>
           </div>
 
+<<<<<<< HEAD
           {/* Delivered Projects */}
           {(matchingDynamicProjects.length > 0 || (detailedData.deliveredProjects && detailedData.deliveredProjects.length > 0)) && (
             <div className="space-y-6 pt-6 border-t border-[#0C4D69]/20">
@@ -402,6 +518,71 @@ export default function ServicesViews({ category, initialSubTab = "All", setView
             </div>
           )}
 
+=======
+          {/* 5.5. Delivered Projects Showcase Section */}
+          {detailedData.deliveredProjects && detailedData.deliveredProjects.length > 0 && (
+            <div className="space-y-6 pt-6 border-t border-[#0C4D69]/20">
+              <div className="space-y-1">
+                <h2 className="text-lg sm:text-xl font-bold font-sans text-[#0C4D69]">
+                  Delivered Projects
+                </h2>
+                <p className="text-xs text-[#0C4D69]/70">
+                  A curated collection of industry-proven solutions deployed successfully by En-Tech S.C.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {detailedData.deliveredProjects.map((project) => (
+                  <div
+                    key={project.id}
+                    className="group bg-white rounded-xl border-2 border-[#0C4D69]/20 overflow-hidden flex flex-col justify-between hover:shadow-md transition-all duration-300"
+                  >
+                    {/* Project Image Frame */}
+                    <div className="relative overflow-hidden aspect-[16/10] bg-slate-100 border-b border-[#0C4D69]/20">
+                      <img
+                        src={project.imageUrl}
+                        alt={project.projectName}
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-500"
+                      />
+                      {/* Company Name Badge over the Image */}
+                      <span className="absolute top-3 left-3 px-2.5 py-1 bg-[#0C4D69]/90 text-white font-mono text-[9px] font-extrabold uppercase rounded shadow-sm tracking-wider">
+                        {project.companyName}
+                      </span>
+                    </div>
+
+                    {/* Project Info Block */}
+                    <div className="p-4 flex-grow space-y-2">
+                      <h4 className="text-sm font-extrabold text-[#0C4D69] group-hover:underline transition-colors">
+                        {project.projectName}
+                      </h4>
+                      <p className="text-xs text-[#0C4D69]/80 leading-relaxed text-justify">
+                        {project.label}
+                      </p>
+                    </div>
+
+                    {/* Optional Link Button */}
+                    {project.link && (
+                      <div className="p-4 pt-0">
+                        <a
+                          href={project.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-[10px] font-bold text-[#0C4D69] hover:underline transition-colors uppercase tracking-wider"
+                        >
+                          Explore Project
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* CTA Action button to directly order this service */}
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
           <div className="p-6 bg-[#0C4D69]/5 rounded-xl border-2 border-[#0C4D69]/20 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div>
               <span className="block text-[10px] font-mono text-[#0C4D69] uppercase tracking-widest font-extrabold">Ready to streamline?</span>
@@ -409,12 +590,20 @@ export default function ServicesViews({ category, initialSubTab = "All", setView
             </div>
             <button
               onClick={() => onOpenOrderModal({ id: category, title: detailedData.title })}
+<<<<<<< HEAD
               className="px-6 py-3 bg-[#0C4D69] text-white hover:bg-[#083447] font-bold rounded-xl text-xs uppercase tracking-wider transition-all shadow-[0_4px_14px_rgba(12,77,105,0.25)] cursor-pointer shrink-0"
+=======
+              className="px-6 py-3 bg-[#0C4D69] text-white hover:bg-cyan-750 font-bold rounded-xl text-xs uppercase tracking-wider transition-all shadow-[0_4px_14px_rgba(12,77,105,0.25)] cursor-pointer shrink-0"
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
             >
               Apply to Order
             </button>
           </div>
 
+<<<<<<< HEAD
+=======
+          {/* 6. Back Button */}
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
           <div className="text-center pt-4">
             <button
               onClick={() => setView("home")}
@@ -423,9 +612,16 @@ export default function ServicesViews({ category, initialSubTab = "All", setView
               Back to Services
             </button>
           </div>
+<<<<<<< HEAD
         </div>
 
         {/* Inline Interactive Search */}
+=======
+
+        </div>
+
+        {/* --- INLINE INTERACTIVE SEARCH FORM (Image & Description Format) --- */}
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
         <div className="mt-12 bg-white rounded-2xl border-2 border-[#0C4D69]/20 shadow-lg p-6 sm:p-10 space-y-6">
           <div className="space-y-2">
             <h3 className="text-lg font-bold text-[#0C4D69] flex items-center gap-2">
@@ -433,10 +629,18 @@ export default function ServicesViews({ category, initialSubTab = "All", setView
               Discover Other Core Technical Solutions
             </h3>
             <p className="text-xs text-[#0C4D69]/70">
+<<<<<<< HEAD
               Type keywords below to explore En-Tech S.C&apos;s other major pipelines. Select any result to transition directly to its full structured details.
             </p>
           </div>
 
+=======
+              Type keywords below to explore En-Tech S.C's other major pipelines. Select any result to transition directly to its full structured details.
+            </p>
+          </div>
+
+          {/* Search Input field */}
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
           <div className="relative">
             <input
               type="text"
@@ -448,10 +652,18 @@ export default function ServicesViews({ category, initialSubTab = "All", setView
             <Search className="absolute left-3.5 top-3.5 w-4 h-4 text-[#0C4D69]" />
           </div>
 
+<<<<<<< HEAD
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
             {filteredServices.length === 0 ? (
               <div className="col-span-1 md:col-span-3 text-center py-6 text-slate-400 text-xs font-mono">
                 No matching expertises found for &quot;{searchQuery}&quot;
+=======
+          {/* Search Result Grid matches "image and description" format exactly! */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
+            {filteredServices.length === 0 ? (
+              <div className="col-span-1 md:col-span-3 text-center py-6 text-slate-400 text-xs font-mono">
+                No matching expertises found for "{searchQuery}"
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
               </div>
             ) : (
               filteredServices.map((srv) => (
@@ -495,6 +707,10 @@ export default function ServicesViews({ category, initialSubTab = "All", setView
             )}
           </div>
         </div>
+<<<<<<< HEAD
+=======
+
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
       </div>
     </div>
   );

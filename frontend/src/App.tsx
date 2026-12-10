@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 import { useState, useEffect, lazy, Suspense } from "react";
+=======
+import { useState, useEffect } from "react";
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import HomeView from "./components/HomeView";
@@ -8,6 +12,7 @@ import ServicesViews from "./components/ServicesViews";
 import ContactView from "./components/ContactView";
 import PrivacyPolicyView from "./components/PrivacyPolicyView";
 import VacancyView from "./components/VacancyView";
+<<<<<<< HEAD
 import NewsView from "./components/NewsView";
 import ProjectsView from "./components/ProjectsView";
 import AuthView from "./components/AuthView";
@@ -47,6 +52,15 @@ function AppShell() {
   const { user } = useAuth();
 
   const [currentView, setCurrentView] = useState(getInitialViewFromUrl);
+=======
+import OrderModal from "./components/OrderModal";
+import ThreeDHero from "./components/ThreeDHero";
+import { SERVICES_DATA } from "./data";
+import { ServiceDetail } from "./types";
+
+export default function App() {
+  const [currentView, setCurrentView] = useState("home");
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
   const [graphicsSubTab, setGraphicsSubTab] = useState("Logo Design");
   const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
   const [selectedServiceForOrder, setSelectedServiceForOrder] = useState<ServiceDetail | null>(null);
@@ -56,6 +70,7 @@ function AppShell() {
   });
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
 
+<<<<<<< HEAD
   // Apply DB defaultMode only if user hasn't manually chosen one yet
   useEffect(() => {
     const saved = localStorage.getItem("theme-selection");
@@ -64,6 +79,8 @@ function AppShell() {
     }
   }, [theme?.defaultMode]);
 
+=======
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
   useEffect(() => {
     if (darkMode) {
       document.documentElement.classList.add("dark");
@@ -72,11 +89,16 @@ function AppShell() {
     }
   }, [darkMode]);
 
+<<<<<<< HEAD
+=======
+  // Scroll to top automatically on view modifications to simulate page transitions
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
   const handleSetView = (view: string, subTab?: string) => {
     setCurrentView(view);
     if (subTab) {
       setGraphicsSubTab(subTab);
     }
+<<<<<<< HEAD
     if (typeof window !== "undefined") {
       const url = new URL(window.location.href);
       if (view === "home") {
@@ -86,6 +108,8 @@ function AppShell() {
       }
       window.history.replaceState({}, "", url.toString());
     }
+=======
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -103,13 +127,17 @@ function AppShell() {
     setSelectedServiceForOrder(null);
   };
 
+<<<<<<< HEAD
   const isPortalWorkspace = currentView === "admin" && Boolean(user);
 
+=======
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
   return (
     <div
       id="app-root-container"
       className="min-h-screen flex flex-col font-sans transition-colors duration-300 bg-white text-slate-800"
     >
+<<<<<<< HEAD
       {!isPortalWorkspace && (
         <Header
           currentView={currentView}
@@ -125,6 +153,22 @@ function AppShell() {
           <Suspense fallback={null}>
             <ThreeDHero currentSlideIndex={currentSlideIndex} />
           </Suspense>
+=======
+      {/* Dynamic Header */}
+      <Header
+        currentView={currentView}
+        setView={handleSetView}
+        darkMode={darkMode}
+        setDarkMode={setDarkMode}
+        onOpenOrderModal={handleOpenOrderModal}
+      />
+
+      {/* Main Core View Area */}
+      <main className="flex-1 relative">
+        {/* Renders our interactive, page-scroll responsive 3D Canvas cybernetic particle map inside the home screen */}
+        {currentView === "home" && (
+          <ThreeDHero currentSlideIndex={currentSlideIndex} />
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
         )}
 
         <div className="relative z-10">
@@ -145,6 +189,7 @@ function AppShell() {
             <FounderView onOpenOrderModal={handleOpenOrderModal} />
           )}
 
+<<<<<<< HEAD
           {currentView === "contact" && <ContactView />}
 
           {currentView === "news" && <NewsView setView={handleSetView} />}
@@ -155,6 +200,10 @@ function AppShell() {
               setView={handleSetView}
               onOpenOrderModal={handleOpenOrderModal}
             />
+=======
+          {currentView === "contact" && (
+            <ContactView />
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
           )}
 
           {currentView === "service-web" && (
@@ -194,6 +243,7 @@ function AppShell() {
             <PrivacyPolicyView setView={handleSetView} />
           )}
 
+<<<<<<< HEAD
           {currentView === "vacancy" && <VacancyView />}
 
           {currentView === "login" && (
@@ -231,15 +281,32 @@ function AppShell() {
         <Footer setView={handleSetView} onOpenOrderModal={handleOpenOrderModal} />
       )}
 
+=======
+          {currentView === "vacancy" && (
+            <VacancyView />
+          )}
+        </div>
+      </main>
+
+      {/* Dynamic Footer */}
+      <Footer setView={handleSetView} onOpenOrderModal={handleOpenOrderModal} />
+
+      {/* Shared Order Redirection Modal */}
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
       <OrderModal
         isOpen={isOrderModalOpen}
         onClose={handleCloseOrderModal}
         selectedService={selectedServiceForOrder}
+<<<<<<< HEAD
         services={services}
+=======
+        services={SERVICES_DATA}
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
       />
     </div>
   );
 }
+<<<<<<< HEAD
 
 export default function App() {
   return (
@@ -250,3 +317,5 @@ export default function App() {
     </SiteDataProvider>
   );
 }
+=======
+>>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
