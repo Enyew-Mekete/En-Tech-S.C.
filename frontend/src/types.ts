@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 export type PermissionModule =
   | "hero_section"
   | "core_services"
@@ -19,8 +18,6 @@ export type PermissionAction = "view" | "create" | "edit" | "delete";
 
 export type PermissionKey = `${PermissionModule}:${PermissionAction}`;
 
-=======
->>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
 export interface ServiceDetail {
   id: string;
   title: string;
@@ -31,7 +28,6 @@ export interface ServiceDetail {
   iconName?: string;
   features?: string[];
   priceEst?: string;
-<<<<<<< HEAD
   deletedAt?: string | null;
 }
 
@@ -75,22 +71,6 @@ export interface TeamMember {
   imageUrl?: string;
   sortOrder?: number;
   deletedAt?: string | null;
-=======
-}
-
-export interface BenefitItem {
-  id: number;
-  title: string;
-  description: string;
-  iconName: string;
-}
-
-export interface TeamMember {
-  id: number;
-  name: string;
-  role: string;
-  bio?: string;
->>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
 }
 
 export interface StatItem {
@@ -102,16 +82,11 @@ export interface StatItem {
 }
 
 export interface PartnerItem {
-<<<<<<< HEAD
   id?: string;
   name: string;
   slug: string;
   website?: string;
   deletedAt?: string | null;
-=======
-  name: string;
-  slug: string;
->>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
 }
 
 export interface HeroSlide {
@@ -121,7 +96,6 @@ export interface HeroSlide {
   subtitle: string;
   actionText: string;
   secondaryActionText: string;
-<<<<<<< HEAD
   actionRoute?: string;
   imageUrl?: string;
   sortOrder?: number;
@@ -338,6 +312,3 @@ export interface SmtpDiagnostics {
   hasPassword: boolean;
 }
 
-=======
-}
->>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b

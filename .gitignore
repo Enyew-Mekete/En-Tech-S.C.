@@ -6,7 +6,4 @@ coverage/
 *.log
 .env*
 !.env.example
-<<<<<<< HEAD
 backend/data/
-=======
->>>>>>> 215fe04e4a66fb8965976398dff030f39e3f612b
