@@ -24,6 +24,7 @@
     "noEmit": true
   },
   "include": [
+    "api/**/*",
     "frontend/src/**/*",
     "backend/**/*",
     "vite-env.d.ts"

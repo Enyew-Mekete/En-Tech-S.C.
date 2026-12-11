@@ -6,8 +6,13 @@ let cachedRuntimeSecret: string | null = null;
 
 function getRuntimeFallbackSecret(): string {
   if (cachedRuntimeSecret) return cachedRuntimeSecret;
-  const dataDir = path.join(process.cwd(), "backend", "data");
-  const secretPath = path.join(dataDir, ".runtime_secret");
+  if (process.env.VERCEL) {
+    console.warn(
+      "[security] JWT_SECRET / AUTH_SECRET is unset in Vercel environment variables. Set JWT_SECRET in Vercel Project Settings for multi-instance session stability."
+    );
+  }
+  const dataDir = process.env.VERCEL ? "/tmp" : path.join(process.cwd(), "backend", "data");
+  const secretPath = path.join(dataDir, process.env.VERCEL ? ".et_runtime_secret" : ".runtime_secret");
   try {
     if (fs.existsSync(secretPath)) {
       const existing = fs.readFileSync(secretPath, "utf8").trim();

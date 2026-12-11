@@ -30,15 +30,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const refreshAuthStatus = useCallback(async () => {
     try {
       const [statusRes, sessionRes] = await Promise.all([
-        fetch("/api/auth/status", { credentials: "include" }),
-        fetch("/api/auth/session", { credentials: "include" }),
+        fetch("/api/auth/status", { credentials: "include", headers: { Accept: "application/json" } }),
+        fetch("/api/auth/session", { credentials: "include", headers: { Accept: "application/json" } }),
       ]);
-      if (statusRes.ok) {
+      if (statusRes.ok && (statusRes.headers.get("content-type") || "").includes("application/json")) {
         const data = await statusRes.json();
         setNeedsInitialSetup(Boolean(data.needsInitialSetup));
         setSmtpConfigured(Boolean(data.smtpConfigured));
       }
-      if (sessionRes.ok) {
+      if (sessionRes.ok && (sessionRes.headers.get("content-type") || "").includes("application/json")) {
         const sessionData = await sessionRes.json();
         if (sessionData.authenticated && sessionData.user) {
           setUser(sessionData.user);

@@ -2,7 +2,6 @@ import express, { Request, Response, NextFunction } from "express";
 import path from "path";
 import crypto from "crypto";
 import * as dotenv from "dotenv";
-import { createServer as createViteServer } from "vite";
 
 dotenv.config();
 
@@ -21,7 +20,7 @@ import {
   maskPhone,
   isSafeUrl,
   isStrictHttpUrl,
-} from "./security.ts";
+} from "./security";
 import {
   isSmtpConfigured,
   getSmtpDiagnostics,
@@ -30,8 +29,9 @@ import {
   dispatchOtpNotifications,
   dispatchPasswordResetNotifications,
   dispatchVacancyApplicationConfirmation,
-} from "./notifications.ts";
+} from "./notifications";
 import {
+  checkDatabaseHealth,
   getPublicBootstrapData,
   listRoles,
   getRoleById,
@@ -98,7 +98,7 @@ import {
   listAuditLogs,
   saveMediaAsset,
   getMediaAssetById,
-} from "./db.ts";
+} from "./db";
 import {
   ALL_PERMISSIONS,
   ALL_PERMISSION_MODULES,
@@ -123,7 +123,7 @@ import {
   VacancyRecord,
   NewsPostRecord,
   ThemeSettingsRecord,
-} from "./seedData.ts";
+} from "./seedData";
 
 interface AuthContext {
   user: UserRecord;
@@ -419,9 +419,39 @@ function requirePermission(module: PermissionModule, action: PermissionAction) {
   };
 }
 
-async function startServer() {
+export function createApp(): express.Express {
   const app = express();
-  const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
+
+  // Automatically forward rejected async route promises and sync throws to Express JSON error middleware
+  const originalMethods = {
+    get: app.get.bind(app),
+    post: app.post.bind(app),
+    put: app.put.bind(app),
+    patch: app.patch.bind(app),
+    delete: app.delete.bind(app),
+  };
+  for (const method of ["get", "post", "put", "patch", "delete"] as const) {
+    (app as unknown as Record<string, (...args: unknown[]) => unknown>)[method] = (...args: unknown[]) => {
+      if (method === "get" && args.length === 1) {
+        return originalMethods.get(args[0] as string);
+      }
+      const wrapped = args.map((arg) => {
+        if (typeof arg !== "function") return arg;
+        if (arg.length === 4) return arg;
+        return (req: Request, res: Response, next: NextFunction) => {
+          try {
+            const ret = (arg as (req: Request, res: Response, next: NextFunction) => unknown)(req, res, next);
+            if (ret && typeof (ret as Promise<unknown>).catch === "function") {
+              (ret as Promise<unknown>).catch(next);
+            }
+          } catch (syncErr) {
+            next(syncErr);
+          }
+        };
+      });
+      return (originalMethods[method] as (...w: unknown[]) => unknown)(...wrapped);
+    };
+  }
 
   app.set("trust proxy", true);
   app.use(express.json({ limit: "10mb" }));
@@ -434,8 +464,40 @@ async function startServer() {
   // PUBLIC API ROUTES
   // ==========================================
 
-  app.get("/api/health", (_req, res) => {
-    res.json({ status: "ok" });
+  app.get("/api/health", async (_req, res) => {
+    try {
+      const db = await checkDatabaseHealth();
+      if (db.mode === "postgres" && db.connected) {
+        res.json({
+          status: "ok",
+          service: "En-Tech S.C. API",
+          database: "connected",
+        });
+        return;
+      }
+      if (db.mode === "file_fallback" && db.connected) {
+        res.json({
+          status: "ok",
+          service: "En-Tech S.C. API",
+          database: "local_fallback",
+        });
+        return;
+      }
+      res.status(503).json({
+        status: "degraded",
+        service: "En-Tech S.C. API",
+        database: "not_configured",
+        error: "DATABASE_URL is not configured for persistent PostgreSQL storage.",
+      });
+    } catch (err) {
+      console.error("Health check database error:", err);
+      res.status(503).json({
+        status: "error",
+        service: "En-Tech S.C. API",
+        database: "disconnected",
+        error: "Database connection failed.",
+      });
+    }
   });
 
   app.get("/api/content", async (_req, res) => {
@@ -3482,11 +3544,43 @@ async function startServer() {
     res.json({ success: true, purgedCount: count, message: `Permanently deleted ${count} archived record(s).` });
   });
 
-  // ==========================================
-  // VITE / STATIC SERVING
-  // ==========================================
+  // Ensure unmatched /api/* routes always return JSON (never fall back to index.html)
+  app.use("/api", (_req, res) => {
+    res.status(404).json({ error: "API endpoint not found." });
+  });
+
+  // Global Express JSON error handler for API & serverless resilience
+  app.use((err: unknown, req: Request, res: Response, _next: NextFunction) => {
+    console.error(`Server error on ${req.method} ${req.path}:`, err);
+    if (res.headersSent) return;
+    const errObj = err as { type?: string; status?: number };
+    if (errObj?.type === "entity.parse.failed") {
+      res.status(400).json({ error: "Invalid JSON request body." });
+      return;
+    }
+    if (errObj?.type === "entity.too.large") {
+      res.status(413).json({ error: "Request payload too large." });
+      return;
+    }
+    const status = typeof errObj?.status === "number" && errObj.status >= 400 && errObj.status < 600 ? errObj.status : 500;
+    res.status(status).json({ error: "Internal server error processing API request." });
+  });
+
+  return app;
+}
+
+export const app = createApp();
+export default app;
+
+// ==========================================
+// STANDALONE DEV / NODE SERVER STARTUP
+// ==========================================
+
+async function startStandaloneServer() {
+  const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 
   if (process.env.NODE_ENV !== "production") {
+    const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: "spa",
@@ -3508,6 +3602,17 @@ async function startServer() {
   });
 }
 
-startServer().catch((err) => {
-  console.error("Failed to start backend server:", err);
-});
+const isServerlessRuntime = Boolean(
+  process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME
+);
+const isDirectExecution =
+  typeof require !== "undefined"
+    ? require.main === module
+    : Boolean(process.argv[1] && /(server\.(ts|js|cjs|mjs)|dist\/server\.cjs|backend\/server)/i.test(process.argv[1]));
+
+if (!isServerlessRuntime && (isDirectExecution || process.env.START_STANDALONE_SERVER === "true")) {
+  startStandaloneServer().catch((err) => {
+    console.error("Failed to start backend server:", err);
+    process.exit(1);
+  });
+}

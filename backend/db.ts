@@ -30,9 +30,9 @@ import {
   normalizeLegacyProjectCategory,
   expandModules,
   normalizePermissions,
-} from "./seedData.ts";
-import { NotificationDispatchRecord } from "./notifications.ts";
-import { hashPassword } from "./security.ts";
+} from "./seedData";
+import { NotificationDispatchRecord } from "./notifications";
+import { hashPassword } from "./security";
 
 export interface OtpChallengeRecord {
   id: string;
@@ -101,29 +101,54 @@ function createDefaultSuperAdmin(overrideEmail?: string): UserRecord {
   };
 }
 
-const DATA_DIR = path.join(process.cwd(), "backend", "data");
+const DATA_DIR = process.env.VERCEL
+  ? path.join("/tmp", "en-tech-data")
+  : path.join(process.cwd(), "backend", "data");
 const JSON_DB_PATH = path.join(DATA_DIR, "database.json");
 
 let pgPool: Pool | null = null;
 let pgInitialized = false;
+let pgInitPromise: Promise<void> | null = null;
 let fileState: DatabaseState | null = null;
 
-function isPostgresEnabled(): boolean {
+export function isPostgresEnabled(): boolean {
   return Boolean(process.env.DATABASE_URL && process.env.DATABASE_URL.trim().length > 0);
 }
 
 function getPgPool(): Pool {
   if (!pgPool) {
+    const connStr = (process.env.DATABASE_URL || "").trim();
     const sslMode = (process.env.PGSSLMODE || "").toLowerCase();
-    const sslConfig =
-      sslMode === "disable" || sslMode === ""
-        ? false
-        : { rejectUnauthorized: sslMode === "verify-full" || sslMode === "verify-ca" };
+    let hostname = "";
+    let urlSslMode = "";
+    try {
+      const parsed = new URL(connStr);
+      hostname = parsed.hostname.toLowerCase();
+      urlSslMode = (parsed.searchParams.get("sslmode") || "").toLowerCase();
+    } catch {
+      // Leave defaults if DATABASE_URL has non-standard formatting
+    }
+
+    const effectiveSsl = sslMode || urlSslMode;
+    const isLocalHost = hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1";
+
+    let sslConfig: false | { rejectUnauthorized: boolean };
+    if (effectiveSsl === "disable") {
+      sslConfig = false;
+    } else if (effectiveSsl === "verify-full" || effectiveSsl === "verify-ca") {
+      sslConfig = { rejectUnauthorized: true };
+    } else if (effectiveSsl || !isLocalHost) {
+      // Managed cloud Postgres (Neon, Supabase, Vercel Postgres, RDS, etc.) requires TLS
+      sslConfig = { rejectUnauthorized: false };
+    } else {
+      sslConfig = false;
+    }
 
     pgPool = new Pool({
-      connectionString: process.env.DATABASE_URL,
+      connectionString: connStr,
       ssl: sslConfig,
-      max: 10,
+      max: process.env.VERCEL ? 3 : 10,
+      idleTimeoutMillis: 10000,
       connectionTimeoutMillis: 15000,
     });
 
@@ -264,6 +289,18 @@ function saveFileState(): void {
 
 async function ensurePgInitialized(): Promise<void> {
   if (!isPostgresEnabled() || pgInitialized) return;
+  if (pgInitPromise) {
+    await pgInitPromise;
+    return;
+  }
+  pgInitPromise = runPgInit().catch((err) => {
+    pgInitPromise = null;
+    throw err;
+  });
+  await pgInitPromise;
+}
+
+async function runPgInit(): Promise<void> {
   const pool = getPgPool();
 
   await pool.query(`
@@ -465,6 +502,19 @@ async function ensurePgInitialized(): Promise<void> {
   }
 
   pgInitialized = true;
+}
+
+export async function checkDatabaseHealth(): Promise<{
+  mode: "postgres" | "file_fallback";
+  connected: boolean;
+}> {
+  if (isPostgresEnabled()) {
+    await ensurePgInitialized();
+    await getPgPool().query("SELECT 1");
+    return { mode: "postgres", connected: true };
+  }
+  ensureFileState();
+  return { mode: "file_fallback", connected: !process.env.VERCEL };
 }
 
 async function getSection<K extends keyof ReturnType<typeof createInitialSeed>>(

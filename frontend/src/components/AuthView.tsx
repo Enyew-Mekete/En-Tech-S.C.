@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import PasswordStrengthMeter, { evaluatePasswordRules } from "./PasswordStrengthMeter";
+import { apiJsonRequest } from "../utils/apiClient";
 
 interface AuthViewProps {
   onSuccessNavigate: () => void;
@@ -73,22 +74,22 @@ export default function AuthView({ onSuccessNavigate, setView }: AuthViewProps) 
 
     setLoading(true);
     try {
-      const res = await fetch("/api/auth/bootstrap-admin", {
+      const { ok, data, error: apiErr } = await apiJsonRequest<{
+        token: string;
+        user: any;
+      }>("/api/auth/bootstrap-admin", {
         method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" },
-        body: JSON.stringify({
+        body: {
           fullName: setupName,
           username: setupUsername,
           email: setupEmail,
           phone: setupPhone,
           password: setupPassword,
           otpEnabled: setupOtpEnabled,
-        }),
+        },
       });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Failed to create Super Admin.");
+      if (!ok || !data) {
+        setError(apiErr || "Failed to create Super Admin.");
         return;
       }
       setAuthenticatedSession(data.token, data.user);
@@ -96,7 +97,7 @@ export default function AuthView({ onSuccessNavigate, setView }: AuthViewProps) 
       setSuccessDetails("Super Admin account created and login successful!");
       setStep("success");
     } catch {
-      setError("Network error while creating Super Admin.");
+      setError("Network error while creating Super Admin. Please check your connection.");
     } finally {
       setLoading(false);
     }
@@ -109,15 +110,12 @@ export default function AuthView({ onSuccessNavigate, setView }: AuthViewProps) 
     setEmailWarning("");
     setLoading(true);
     try {
-      const res = await fetch("/api/auth/login", {
+      const { ok, data, error: apiErr } = await apiJsonRequest<any>("/api/auth/login", {
         method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" },
-        body: JSON.stringify({ username, password }),
+        body: { username, password },
       });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Invalid credentials.");
+      if (!ok || !data) {
+        setError(apiErr || "Invalid credentials.");
         return;
       }
 
@@ -153,7 +151,7 @@ export default function AuthView({ onSuccessNavigate, setView }: AuthViewProps) 
         setStep("success");
       }
     } catch {
-      setError("Network error during login.");
+      setError("Network error during login. Unable to reach the server.");
     } finally {
       setLoading(false);
     }
@@ -164,15 +162,12 @@ export default function AuthView({ onSuccessNavigate, setView }: AuthViewProps) 
     setError("");
     setLoading(true);
     try {
-      const res = await fetch("/api/auth/verify-otp", {
+      const { ok, data, error: apiErr } = await apiJsonRequest<any>("/api/auth/verify-otp", {
         method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" },
-        body: JSON.stringify({ challengeId, otp: otpInput }),
+        body: { challengeId, otp: otpInput },
       });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Invalid OTP.");
+      if (!ok || !data) {
+        setError(apiErr || "Invalid OTP.");
         return;
       }
 
@@ -191,7 +186,7 @@ export default function AuthView({ onSuccessNavigate, setView }: AuthViewProps) 
         setStep("success");
       }
     } catch {
-      setError("Failed to verify OTP.");
+      setError("Network error while verifying OTP.");
     } finally {
       setLoading(false);
     }
@@ -203,15 +198,12 @@ export default function AuthView({ onSuccessNavigate, setView }: AuthViewProps) 
     setEmailWarning("");
     setLoading(true);
     try {
-      const res = await fetch("/api/auth/resend-otp", {
+      const { ok, data, error: apiErr } = await apiJsonRequest<any>("/api/auth/resend-otp", {
         method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" },
-        body: JSON.stringify({ challengeId }),
+        body: { challengeId },
       });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Could not resend OTP.");
+      if (!ok || !data) {
+        setError(apiErr || "Could not resend OTP.");
         return;
       }
       setChallengeId(data.challengeId);
@@ -244,19 +236,13 @@ export default function AuthView({ onSuccessNavigate, setView }: AuthViewProps) 
     }
     setLoading(true);
     try {
-      const res = await fetch("/api/auth/change-password", {
+      const { ok, data, error: apiErr } = await apiJsonRequest<any>("/api/auth/change-password", {
         method: "POST",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Requested-With": "XMLHttpRequest",
-          Authorization: `Bearer ${changeToken}`,
-        },
-        body: JSON.stringify({ newPassword }),
+        token: changeToken,
+        body: { newPassword },
       });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Failed to update password.");
+      if (!ok || !data) {
+        setError(apiErr || "Failed to update password.");
         return;
       }
       setAuthenticatedSession(data.token, data.user);
@@ -276,15 +262,12 @@ export default function AuthView({ onSuccessNavigate, setView }: AuthViewProps) 
     setEmailWarning("");
     setLoading(true);
     try {
-      const res = await fetch("/api/auth/forgot-password", {
+      const { ok, data, error: apiErr } = await apiJsonRequest<any>("/api/auth/forgot-password", {
         method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" },
-        body: JSON.stringify({ identifier: forgotIdentifier }),
+        body: { identifier: forgotIdentifier },
       });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Failed to reset password.");
+      if (!ok || !data) {
+        setError(apiErr || "Failed to reset password.");
         return;
       }
       setInfoMessage(data.message);
