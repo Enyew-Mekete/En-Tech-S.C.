@@ -20,7 +20,7 @@ import {
   maskPhone,
   isSafeUrl,
   isStrictHttpUrl,
-} from "./security";
+} from "./security.js";
 import {
   isSmtpConfigured,
   getSmtpDiagnostics,
@@ -29,7 +29,7 @@ import {
   dispatchOtpNotifications,
   dispatchPasswordResetNotifications,
   dispatchVacancyApplicationConfirmation,
-} from "./notifications";
+} from "./notifications.js";
 import {
   checkDatabaseHealth,
   getPublicBootstrapData,
@@ -98,7 +98,7 @@ import {
   listAuditLogs,
   saveMediaAsset,
   getMediaAssetById,
-} from "./db";
+} from "./db.js";
 import {
   ALL_PERMISSIONS,
   ALL_PERMISSION_MODULES,
@@ -123,7 +123,7 @@ import {
   VacancyRecord,
   NewsPostRecord,
   ThemeSettingsRecord,
-} from "./seedData";
+} from "./seedData.js";
 
 interface AuthContext {
   user: UserRecord;
@@ -1133,7 +1133,15 @@ export function createApp(): express.Express {
       });
     } catch (err) {
       console.error("Login error:", err);
-      res.status(500).json({ error: "Login failed due to a server error." });
+      const errMsg = err instanceof Error ? err.message : String(err || "");
+      const isPgErr = /ECONN|ETIMEDOUT|ENOTFOUND|PGSSL|SSL|password authentication|database .* does not exist|connection terminated|timeout exceeded/i.test(
+        errMsg
+      );
+      res.status(500).json({
+        error: isPgErr
+          ? "Database connection failed during login. Verify DATABASE_URL and PGSSLMODE in environment settings."
+          : "Login failed due to a server error.",
+      });
     }
   });
 
@@ -3580,7 +3588,8 @@ async function startStandaloneServer() {
   const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 
   if (process.env.NODE_ENV !== "production") {
-    const { createServer: createViteServer } = await import("vite");
+    const vitePkg = "vite";
+    const { createServer: createViteServer } = await import(/* @vite-ignore */ vitePkg);
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: "spa",
@@ -3603,7 +3612,10 @@ async function startStandaloneServer() {
 }
 
 const isServerlessRuntime = Boolean(
-  process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME
+  process.env.VERCEL ||
+    process.env.VERCEL_ENV ||
+    process.env.VERCEL_REGION ||
+    process.env.AWS_LAMBDA_FUNCTION_NAME
 );
 const isDirectExecution =
   typeof require !== "undefined"

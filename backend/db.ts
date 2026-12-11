@@ -1,7 +1,8 @@
 import fs from "fs";
 import path from "path";
 import crypto from "crypto";
-import { Pool } from "pg";
+import pg from "pg";
+const { Pool } = pg;
 import {
   createInitialSeed,
   RoleRecord,
@@ -30,9 +31,9 @@ import {
   normalizeLegacyProjectCategory,
   expandModules,
   normalizePermissions,
-} from "./seedData";
-import { NotificationDispatchRecord } from "./notifications";
-import { hashPassword } from "./security";
+} from "./seedData.js";
+import { NotificationDispatchRecord } from "./notifications.js";
+import { hashPassword } from "./security.js";
 
 export interface OtpChallengeRecord {
   id: string;
@@ -106,7 +107,7 @@ const DATA_DIR = process.env.VERCEL
   : path.join(process.cwd(), "backend", "data");
 const JSON_DB_PATH = path.join(DATA_DIR, "database.json");
 
-let pgPool: Pool | null = null;
+let pgPool: pg.Pool | null = null;
 let pgInitialized = false;
 let pgInitPromise: Promise<void> | null = null;
 let fileState: DatabaseState | null = null;
@@ -115,9 +116,9 @@ export function isPostgresEnabled(): boolean {
   return Boolean(process.env.DATABASE_URL && process.env.DATABASE_URL.trim().length > 0);
 }
 
-function getPgPool(): Pool {
+function getPgPool(): pg.Pool {
   if (!pgPool) {
-    const connStr = (process.env.DATABASE_URL || "").trim();
+    const connStr = (process.env.DATABASE_URL || "").trim().replace(/^['"]|['"]$/g, "");
     const sslMode = (process.env.PGSSLMODE || "").toLowerCase();
     let hostname = "";
     let urlSslMode = "";
@@ -529,7 +530,7 @@ async function getSection<K extends keyof ReturnType<typeof createInitialSeed>>(
     return createInitialSeed()[key];
   }
   const state = ensureFileState();
-  return state[key] as ReturnType<typeof createInitialSeed>[K];
+  return (state as unknown as Record<string, unknown>)[key as string] as ReturnType<typeof createInitialSeed>[K];
 }
 
 async function setSection<K extends keyof ReturnType<typeof createInitialSeed>>(
@@ -547,7 +548,7 @@ async function setSection<K extends keyof ReturnType<typeof createInitialSeed>>(
     return;
   }
   const state = ensureFileState();
-  (state as unknown as Record<string, unknown>)[key] = payload;
+  (state as unknown as Record<string, unknown>)[key as string] = payload;
   saveFileState();
 }
 
